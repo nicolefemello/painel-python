@@ -1,4 +1,16 @@
+# Build gerado pelo Zensical — o deploy é feito pelo CI
+site/
+
+# Cache de build do Zensical
+.cache/
+
+# Python
 __pycache__/
-*.pyc
-output/
+*.py[cod]
 .venv/
+venv/
+
+# Editores e sistema
+.DS_Store
+.idea/
+.vscode/
