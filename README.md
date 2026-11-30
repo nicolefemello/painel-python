@@ -20,6 +20,20 @@ python -m painel \
   --output output/
 ```
 
+No Windows, o comando também pode ser executado com `python3`:
+
+```
+python3 -m painel --formato texto
+python3 -m painel --formato json --output output/
+```
+
+Os relatórios são gerados em UTF-8 com BOM para serem reconhecidos corretamente pelo PowerShell do Windows:
+
+```powershell
+Get-Content -Raw output\relatorio.json
+Get-Content output\relatorio.txt
+```
+
 `--formato` aceita `texto` (padrão) ou `json`. Saídas em `output/` (criada se não existir): `relatorio.txt` ou `relatorio.json`, e `painel.log`.
 
 ## Regras

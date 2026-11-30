@@ -117,6 +117,12 @@ class TestRelatorios(unittest.TestCase):
         self.assertIn("Alunos processados: 2", texto)
         self.assertIn("média 7.00  aprovado", texto)
         self.assertIn("alunos.csv:4  matrícula 1 já cadastrada", texto)
+        self.assertIn("Matemática", texto)
+
+    def test_texto_renderizado_retorna_unicode_utf8(self):
+        texto = RelatorioTexto().render(self.res)
+        texto.encode("utf-8")
+        self.assertIn("Matemática", texto)
 
     def test_json(self):
         dados = json.loads(RelatorioJson().render(self.res))
@@ -140,7 +146,7 @@ class TestCli(unittest.TestCase):
             argv = ["--alunos", str(base / "alunos.csv"), "--notas", str(base / "notas.csv"),
                     "--config", str(base / "config.json"), "--formato", "json", "--output", str(saida)]
             self.assertEqual(main(argv), 0)
-            dados = json.loads((saida / "relatorio.json").read_text(encoding="utf-8"))
+            dados = json.loads((saida / "relatorio.json").read_text(encoding="utf-8-sig"))
             self.assertEqual(dados["resumo"]["notas_invalidas"], 1)
             self.assertEqual(dados["erros"][0]["linha"], 3)
             self.assertTrue((saida / "painel.log").exists())

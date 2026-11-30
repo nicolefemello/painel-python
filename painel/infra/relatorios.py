@@ -16,22 +16,27 @@ def _fmt(media):
 class RelatorioTexto(GeradorRelatorio):
     def render(self, resultado):
         linhas = [
-            "PAINEL DE NOTAS — RESUMO",
+            "PAINEL DE NOTAS",
+            "=" * 45,
+            "",
+            "RESUMO",
             f"Alunos processados: {len(resultado.alunos)}",
             f"Registros de nota válidos: {resultado.notas_validas} | inválidos: {resultado.notas_invalidas}",
             "",
-            "Situação dos alunos",
+            "-" * 45,
+            "SITUAÇÃO DOS ALUNOS",
+            "-" * 45,
         ]
         for aluno in resultado.alunos:
             situacao = aluno.situacao(resultado.config)
             linhas.append(f"  {aluno.nome:<22} {aluno.turma:<3} média {_fmt(aluno.media())}  {situacao}")
-        linhas += ["", "Média por disciplina"]
+        linhas += ["", "-" * 45, "MÉDIA POR DISCIPLINA", "-" * 45]
         linhas += [f"  {disciplina:<12} {_fmt(media)}" for disciplina, media in resultado.medias_disciplina.items()]
-        linhas += ["", "Top 3 por disciplina"]
+        linhas += ["", "-" * 45, "TOP 3 POR DISCIPLINA", "-" * 45]
         for disciplina, melhores in resultado.ranking.items():
             ranking = ", ".join(f"{pos}. {nome} ({_fmt(media)})" for pos, (nome, media) in enumerate(melhores, 1))
             linhas.append(f"  {disciplina:<12} {ranking}")
-        linhas += ["", f"Erros encontrados ({len(resultado.erros)})"]
+        linhas += ["", "-" * 45, f"ERROS ENCONTRADOS ({len(resultado.erros)})", "-" * 45]
         linhas += [f"  {e.arquivo}:{e.linha}  {e.mensagem}" for e in resultado.erros]
         return "\n".join(linhas) + "\n"
 
@@ -67,7 +72,7 @@ class RelatorioJson(GeradorRelatorio):
                 for e in resultado.erros
             ],
         }
-        return json.dumps(dados, ensure_ascii=False, indent=2)
+        return json.dumps(dados, ensure_ascii=False, indent=2) + "\n"
 
 
 GERADORES = {"texto": RelatorioTexto, "json": RelatorioJson}

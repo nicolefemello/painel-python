@@ -22,12 +22,17 @@ def criar_parser():
 
 def main(argv=None):
     args = criar_parser().parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
     saida = Path(args.output)
     saida.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         filename=saida / "painel.log",
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
+        encoding="utf-8",
         force=True,
     )
     try:
@@ -40,10 +45,12 @@ def main(argv=None):
         )
         gerador = criar_gerador(args.formato)
         destino = saida / f"relatorio.{gerador.extensao}"
-        destino.write_text(gerador.render(resultado), encoding="utf-8")
+        with destino.open("w", encoding="utf-8-sig", newline="\n") as arquivo:
+            arquivo.write(gerador.render(resultado))
     except (OSError, ValueError, KeyError) as erro:
         logger.exception("falha ao processar")
         print(f"[ERRO] {erro}", file=sys.stderr)
+        logging.shutdown()
         return 1
     for erro in resultado.erros:
         logger.warning("%s:%s %s", erro.arquivo, erro.linha, erro.mensagem)
@@ -52,4 +59,5 @@ def main(argv=None):
         len(resultado.alunos), resultado.notas_validas, resultado.notas_invalidas, destino,
     )
     print(f"Relatório salvo em {destino}")
+    logging.shutdown()
     return 0
